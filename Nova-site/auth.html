@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova — Connexion</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%238b5cf6'/><stop offset='1' stop-color='%234f8cff'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>N</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#07070c;color:#f3f3f6;font-size:14px;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(139,92,246,.35)}
+
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden}
+.bg-orb{position:absolute;border-radius:50%;filter:blur(120px);opacity:.22;animation:drift 14s ease-in-out infinite alternate}
+.bg-orb.a{width:520px;height:520px;background:#7c5cff;top:-160px;left:-100px}
+.bg-orb.b{width:400px;height:400px;background:#4f8cff;bottom:-100px;right:-80px;animation-delay:-4s}
+.bg-orb.c{width:280px;height:280px;background:#a78bfa;top:50%;left:50%;transform:translate(-50%,-50%);opacity:.1;animation-delay:-8s}
+@keyframes drift{to{transform:translate(40px,20px) scale(1.08)}}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:52px 52px;mask-image:radial-gradient(ellipse 70% 60% at 50% 50%,black,transparent)}
+
+.shell{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+
+.card{width:100%;max-width:420px;background:rgba(14,14,21,.82);border:1px solid rgba(255,255,255,.07);border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 32px 80px rgba(0,0,0,.55);backdrop-filter:blur(40px);padding:36px 32px 32px;animation:cardIn .55s cubic-bezier(.22,.61,.36,1)}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+
+.logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:28px}
+.logo-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#4f8cff);display:grid;place-items:center;color:#fff;font-size:17px;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 6px 24px rgba(124,92,255,.35)}
+.logo-name{font-size:18px;font-weight:800;letter-spacing:-.02em}
+
+.tabs{display:flex;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:3px;margin-bottom:26px}
+.tab{flex:1;height:38px;border-radius:10px;font-size:13.5px;font-weight:600;color:#6b6b79;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .28s cubic-bezier(.22,.61,.36,1)}
+.tab:hover{color:#a2a2b1}
+.tab.active{background:rgba(255,255,255,.06);color:#f3f3f6;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+
+.hdr{text-align:center;margin-bottom:24px}
+.hdr h1{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.hdr p{color:#6b6b79;font-size:13.5px;margin-top:6px}
+.hdr p a{color:#8b5cf6;font-weight:600;text-decoration:none}
+.hdr p a:hover{text-decoration:underline}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:#a2a2b1;margin-bottom:7px}
+.field-wrap{position:relative;display:flex;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:11px;transition:border-color .2s,box-shadow .2s}
+.field-wrap:focus-within{border-color:rgba(139,92,246,.5);box-shadow:0 0 0 3px rgba(139,92,246,.1)}
+.field-wrap.error{border-color:rgba(248,113,113,.5);box-shadow:0 0 0 3px rgba(248,113,113,.1)}
+.field-wrap input{flex:1;height:44px;background:transparent;border:none;outline:none;padding:0 14px;font-size:14px;color:#f3f3f6}
+.field-wrap input::placeholder{color:#4a4a56}
+.field-icon{width:17px;height:17px;color:#4a4a56;margin-left:14px;flex:none}
+.field-wrap:focus-within .field-icon{color:#8b5cf6}
+.field-toggle{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:#4a4a56;margin-right:4px;flex:none;transition:color .15s;background:none;border:none;cursor:pointer}
+.field-toggle:hover{color:#a2a2b1}
+.field-error{font-size:11.5px;color:#f87171;margin-top:6px;display:none;align-items:center;gap:5px}
+.field-error.show{display:flex}
+.field-error svg{width:13px;height:13px;flex:none}
+
+.extras{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.remember{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#6b6b79;cursor:pointer;user-select:none}
+.remember input{accent-color:#8b5cf6;width:15px;height:15px}
+.forgot{font-size:12.5px;color:#8b5cf6;font-weight:600;text-decoration:none;background:none;border:none;cursor:pointer}
+.forgot:hover{text-decoration:underline}
+.terms{display:flex;align-items:flex-start;gap:9px;margin-bottom:20px}
+.terms input{accent-color:#8b5cf6;width:15px;height:15px;margin-top:1px;flex:none}
+.terms span{font-size:12px;color:#6b6b79;line-height:1.5}
+.terms a{color:#8b5cf6;font-weight:500;text-decoration:none}
+.terms a:hover{text-decoration:underline}
+
+.strength{display:flex;gap:5px;margin-top:8px}
+.strength i{height:3px;flex:1;border-radius:99px;background:rgba(255,255,255,.08);transition:background .3s}
+.strength.weak i:nth-child(1){background:#f87171}
+.strength.fair i:nth-child(1),.strength.fair i:nth-child(2){background:#fbbf24}
+.strength.strong i{background:#34d399}
+.strength-label{font-size:11px;margin-top:5px;font-weight:600;transition:color .3s}
+.strength-label.weak{color:#f87171}
+.strength-label.fair{color:#fbbf24}
+.strength-label.strong{color:#34d399}
+
+.btn-submit{width:100%;height:46px;border-radius:12px;border:none;cursor:pointer;font-size:14px;font-weight:700;color:#fff;position:relative;overflow:hidden;background:linear-gradient(135deg,#8b5cf6,#4f8cff);box-shadow:0 2px 0 rgba(255,255,255,.15) inset,0 8px 24px rgba(124,92,255,.3);transition:transform .12s,box-shadow .25s,filter .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-submit:hover{filter:brightness(1.06);box-shadow:0 2px 0 rgba(255,255,255,.18) inset,0 12px 32px rgba(124,92,255,.45)}
+.btn-submit:active{transform:scale(.98)}
+.btn-submit::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.32) 50%,transparent 75%);transform:translateX(-130%);transition:transform .55s ease}
+.btn-submit:hover::after{transform:translateX(130%)}
+.btn-submit[disabled]{opacity:.5;pointer-events:none}
+.btn-submit .spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;display:none}
+.btn-submit.loading .spinner{display:block}
+.btn-submit.loading .btn-text{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.divider{display:flex;align-items:center;gap:14px;margin:22px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.07)}
+.divider span{font-size:11.5px;color:#4a4a56;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+
+.socials{display:flex;flex-direction:column;gap:10px}
+.btn-social{width:100%;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:11px;font-size:13.5px;font-weight:600;color:#d4d4dc;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:background .18s,border-color .18s,transform .12s;cursor:pointer}
+.btn-social:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+.btn-social:active{transform:scale(.98)}
+.btn-social svg{width:18px;height:18px;flex:none}
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);z-index:200;background:rgba(20,20,30,.92);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:12px 20px;font-size:13px;font-weight:600;box-shadow:0 12px 40px rgba(0,0,0,.5);backdrop-filter:blur(16px);display:flex;align-items:center;gap:10px;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.22,.61,.36,1);white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast .t-icon{width:18px;height:18px;flex:none}
+
+/* confirm email state */
+.confirm-state{text-align:center;padding:16px 0;display:none}
+.confirm-state.show{display:block;animation:fadeUp .4s ease}
+.confirm-state .c-icon{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(139,92,246,.04));border:1px solid rgba(139,92,246,.35);display:grid;place-items:center}
+.confirm-state .c-icon svg{width:28px;height:28px;color:#8b5cf6}
+.confirm-state h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.confirm-state p{color:#6b6b79;font-size:13.5px;margin-top:6px;max-width:320px;margin-left:auto;margin-right:auto;line-height:1.55}
+.confirm-state .btn-back{display:inline-flex;align-items:center;gap:8px;margin-top:20px;height:40px;padding:0 20px;border-radius:10px;font-size:13px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#a2a2b1;cursor:pointer;transition:all .15s}
+.confirm-state .btn-back:hover{background:rgba(255,255,255,.1);color:#f3f3f6}
+
+/* reset state */
+.reset-state{text-align:center;padding:16px 0;display:none}
+.reset-state.show{display:block;animation:fadeUp .4s ease}
+.reset-state .r-icon{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(139,92,246,.04));border:1px solid rgba(139,92,246,.35);display:grid;place-items:center}
+.reset-state .r-icon svg{width:28px;height:28px;color:#8b5cf6}
+.reset-state h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.reset-state p{color:#6b6b79;font-size:13.5px;margin-top:6px;max-width:320px;margin-left:auto;margin-right:auto}
+.reset-state .btn-back{display:inline-flex;align-items:center;gap:8px;margin-top:20px;height:40px;padding:0 20px;border-radius:10px;font-size:13px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#a2a2b1;cursor:pointer;transition:all .15s}
+.reset-state .btn-back:hover{background:rgba(255,255,255,.1);color:#f3f3f6}
+
+.foot{margin-top:24px;text-align:center;font-size:11.5px;color:#4a4a56;line-height:1.6}
+.foot a{color:#6b6b79;text-decoration:none;font-weight:500}
+.foot a:hover{color:#a2a2b1;text-decoration:underline}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:480px){.card{padding:28px 22px 24px;border-radius:18px}.bg-orb.a{width:300px;height:300px}.bg-orb.b{width:250px;height:250px}}
+</style>
+</head>
+<body>
+<div class="bg"><div class="bg-orb a"></div><div class="bg-orb b"></div><div class="bg-orb c"></div><div class="bg-grid"></div></div>
+
+<div class="shell">
+  <div class="card">
+    <div class="logo">
+      <div class="logo-mark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg></div>
+      <div class="logo-name">NOVA</div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="login">Se connecter</button>
+      <button class="tab" data-tab="register">Créer un compte</button>
+    </div>
+
+    <div id="auth-views">
+
+      <!-- LOGIN -->
+      <form class="auth-form active" id="form-login" autocomplete="off">
+        <div class="hdr"><h1>Bienvenue</h1><p>Connectez-vous pour continuer.</p></div>
+        <div class="field">
+          <label for="login-email">Email</label>
+          <div class="field-wrap" id="login-email-wrap">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <input type="email" id="login-email" placeholder="vous@email.com" required>
+          </div>
+          <div class="field-error" id="login-email-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span></span></div>
+        </div>
+        <div class="field">
+          <label for="login-pass">Mot de passe</label>
+          <div class="field-wrap" id="login-pass-wrap">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="login-pass" placeholder="••••••••" required>
+            <button type="button" class="field-toggle" id="toggle-login-pass" tabindex="-1"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg></button>
+          </div>
+          <div class="field-error" id="login-pass-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span></span></div>
+        </div>
+        <div class="extras">
+          <label class="remember"><input type="checkbox" checked id="login-remember">Se souvenir de moi</label>
+          <button type="button" class="forgot" id="forgot-link">Mot de passe oublié ?</button>
+        </div>
+        <button type="submit" class="btn-submit" id="login-submit"><span class="btn-text">Se connecter</span><span class="spinner"></span></button>
+        <div class="divider"><span>ou</span></div>
+        <div class="socials">
+          <button type="button" class="btn-social" id="login-google">
+            <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Continuer avec Google
+          </button>
+          <button type="button" class="btn-social" id="login-github">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21.5c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+            Continuer avec GitHub
+          </button>
+        </div>
+      </form>
+
+      <!-- REGISTER -->
+      <form class="auth-form" id="form-register" autocomplete="off">
+        <div class="hdr"><h1>Créer un compte</h1><p>Commencez à créer des sites avec Nova AI.</p></div>
+        <div class="field">
+          <label for="reg-name">Nom complet</label>
+          <div class="field-wrap" id="reg-name-wrap">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="reg-name" placeholder="Jothed" required>
+          </div>
+          <div class="field-error" id="reg-name-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span></span></div>
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <div class="field-wrap" id="reg-email-wrap">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <input type="email" id="reg-email" placeholder="vous@email.com" required>
+          </div>
+          <div class="field-error" id="reg-email-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span></span></div>
+        </div>
+        <div class="field">
+          <label for="reg-pass">Mot de passe</label>
+          <div class="field-wrap" id="reg-pass-wrap">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="reg-pass" placeholder="8 caractères minimum" required minlength="8">
+            <button type="button" class="field-toggle" id="toggle-reg-pass" tabindex="-1"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg></button>
+          </div>
+          <div class="strength" id="strength-bar"><i></i><i></i><i></i></div>
+          <div class="strength-label" id="strength-label"></div>
+          <div class="field-error" id="reg-pass-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span></span></div>
+        </div>
+        <div class="field">
+          <label for="reg-pass2">Confirmer le mot de passe</label>
+          <div class="field-wrap" id="reg-pass2-wrap">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+            <input type="password" id="reg-pass2" placeholder="Retapez le mot de passe" required>
+            <button type="button" class="field-toggle" id="toggle-reg-pass2" tabindex="-1"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg></button>
+          </div>
+          <div class="field-error" id="reg-pass2-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span></span></div>
+        </div>
+        <label class="terms"><input type="checkbox" id="reg-terms"><span>J'accepte les <a href="#">conditions</a> et la <a href="#">politique de confidentialité</a>.</span></label>
+        <button type="submit" class="btn-submit" id="register-submit"><span class="btn-text">Créer mon compte</span><span class="spinner"></span></button>
+        <div class="divider"><span>ou</span></div>
+        <div class="socials">
+          <button type="button" class="btn-social" id="reg-google">
+            <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Continuer avec Google
+          </button>
+          <button type="button" class="btn-social" id="reg-github">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21.5c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+            Continuer avec GitHub
+          </button>
+        </div>
+      </form>
+
+      <!-- CONFIRM EMAIL -->
+      <div class="confirm-state" id="confirm-state">
+        <div class="c-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <h2>Vérifiez votre email</h2>
+        <p>Nous avons envoyé un lien de confirmation à <strong id="confirm-email"></strong>. Cliquez dessus pour activer votre compte.</p>
+        <button class="btn-back" id="back-from-confirm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          Retour à la connexion
+        </button>
+      </div>
+
+      <!-- RESET PASSWORD -->
+      <div class="reset-state" id="reset-state">
+        <div class="r-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+        <h2>Email envoyé</h2>
+        <p>Entrez votre email pour recevoir un lien de réinitialisation du mot de passe.</p>
+        <form id="reset-form" style="margin-top:16px;text-align:left">
+          <div class="field">
+            <div class="field-wrap" style="max-width:320px;margin:0 auto">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <input type="email" id="reset-email" placeholder="vous@email.com" required style="flex:1;height:44px;background:transparent;border:none;outline:none;padding:0 14px;font-size:14px;color:#f3f3f6">
+            </div>
+          </div>
+          <button type="submit" class="btn-submit" style="max-width:320px;margin:0 auto;height:42px"><span class="btn-text">Envoyer le lien</span><span class="spinner"></span></button>
+        </form>
+        <button class="btn-back" id="back-from-reset" style="margin-top:14px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          Retour à la connexion
+        </button>
+      </div>
+    </div>
+
+    <div class="foot"><a href="index.html">← Retour à Nova</a></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<style>.auth-form{display:none}.auth-form.active{display:block;animation:fadeUp .3s ease}</style>
+
+<script>
+(function(){
+  // ============================================================
+  //  CONFIGURATION — Remplace par tes propres clés Supabase
+  // ============================================================
+  var SUPABASE_URL  = 'https://dxadlzydrtsfptnmdsxu.supabase.co';
+  var SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4YWRsenlkcnRzZnB0bm1kc3h1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyMTE3MjUsImV4cCI6MjEwMTc4NzcyNX0.sHaWd7KCNJXQ2cnUeLptX13Eu-1j9--ZltjN0BbuqeU';
+  // ============================================================
+
+  var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+  var $=function(s,c){return(c||document).querySelector(s)};
+  var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+
+  /* ---- Toast ---- */
+  function toast(msg,type){
+    var t=document.createElement('div');t.className='toast';
+    var c=type==='warn'?'#fbbf24':'#f87171';
+    t.innerHTML='<svg class="t-icon" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>'+msg;
+    document.body.appendChild(t);
+    requestAnimationFrame(function(){t.classList.add('show')});
+    setTimeout(function(){t.classList.remove('show');setTimeout(function(){t.remove()},350)},3200);
+  }
+
+  /* ---- Redirect if already logged in ---- */
+  sb.auth.getSession().then(function(res){
+    if(res.data.session){window.location.href='index.html';}
+  });
+
+  /* ---- Tabs ---- */
+  var tabs=$$('#tabs .tab'), formLogin=$('#form-login'), formRegister=$('#form-register'),
+      confirmEl=$('#confirm-state'), resetEl=$('#reset-state'), tabsEl=$('#tabs'), foot=$('.foot');
+  function switchView(v){
+    $$('.auth-form').forEach(function(f){f.classList.remove('active')});
+    confirmEl.classList.remove('show');resetEl.classList.remove('show');
+    tabsEl.style.display='';foot.style.display='';
+    if(v==='login'){formLogin.classList.add('active');tabs.forEach(function(t){t.classList.toggle('active',t.dataset.tab==='login')});}
+    else if(v==='register'){formRegister.classList.add('active');tabs.forEach(function(t){t.classList.toggle('active',t.dataset.tab==='register')});}
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){switchView(t.dataset.tab)})});
+
+  /* ---- Toggle password ---- */
+  function setupToggle(btnId,inputId){
+    var btn=$('#'+btnId),inp=$('#'+inputId);
+    if(btn&&inp)btn.addEventListener('click',function(){inp.type=inp.type==='password'?'text':'password';});
+  }
+  setupToggle('toggle-login-pass','login-pass');
+  setupToggle('toggle-reg-pass','reg-pass');
+  setupToggle('toggle-reg-pass2','reg-pass2');
+
+  /* ---- Helpers ---- */
+  function emailValid(v){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
+  function showErr(id,msg){var e=$('#'+id);e.classList.add('show');e.querySelector('span').textContent=msg;}
+  function hideErr(id){$('#'+id).classList.remove('show')}
+  function fieldOk(id){$('#'+id).classList.add('error')}
+  function fieldClear(id){$('#'+id).classList.remove('error')}
+  function setLoading(btnId,loading){var b=$('#'+btnId);b.classList.toggle('loading',loading);b.disabled=loading;}
+
+  /* ---- Password strength ---- */
+  var sBar=$('#strength-bar'),sLbl=$('#strength-label');
+  $('#reg-pass').addEventListener('input',function(){
+    var v=this.value,s=0;
+    if(v.length>=8)s++;if(v.length>=12)s++;if(/[A-Z]/.test(v)&&/[0-9]/.test(v)&&/[^A-Za-z0-9]/.test(v))s++;
+    var cls='',txt='';
+    if(v.length>0&&s<=1){cls='weak';txt='Faible';}
+    else if(s===2){cls='fair';txt='Moyen';}
+    else if(s>=3){cls='strong';txt='Fort';}
+    sBar.className='strength '+cls;sLbl.className='strength-label '+cls;sLbl.textContent=txt;
+  });
+
+  /* ---- Clear errors on input ---- */
+  ['login-email','login-pass','reg-name','reg-email','reg-pass','reg-pass2'].forEach(function(id){
+    var el=$('#'+id);if(!el)return;
+    el.addEventListener('input',function(){
+      fieldClear(id+'-wrap');hideErr(id+'-err');
+    });
+  });
+
+  /* ---- LOGIN ---- */
+  $('#form-login').addEventListener('submit',function(e){
+    e.preventDefault();
+    var email=$('#login-email').value.trim(),pass=$('#login-pass').value;
+    var ok=true;
+    fieldClear('login-email-wrap');hideErr('login-email-err');
+    fieldClear('login-pass-wrap');hideErr('login-pass-err');
+    if(!emailValid(email)){fieldOk('login-email-wrap');showErr('login-email-err','Entrez un email valide');ok=false;}
+    if(!pass){fieldOk('login-pass-wrap');showErr('login-pass-err','Mot de passe requis');ok=false;}
+    if(!ok)return;
+
+    setLoading('login-submit',true);
+    sb.auth.signInWithPassword({email:email,password:pass}).then(function(res){
+      setLoading('login-submit',false);
+      if(res.error){
+        var msg=res.error.message;
+        if(msg.includes('Invalid login'))toast('Email ou mot de passe incorrect','err');
+        else if(msg.includes('Email not confirmed'))toast('Email non confirmé. Vérifiez votre boîte de réception.','warn');
+        else toast(msg,'err');
+      }else{
+        toast('Connexion réussie !');
+        setTimeout(function(){window.location.href='index.html';},600);
+      }
+    });
+  });
+
+  /* ---- REGISTER ---- */
+  $('#form-register').addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=$('#reg-name').value.trim(),email=$('#reg-email').value.trim(),
+        pass=$('#reg-pass').value,pass2=$('#reg-pass2').value,terms=$('#reg-terms').checked;
+    var ok=true;
+    fieldClear('reg-name-wrap');hideErr('reg-name-err');
+    fieldClear('reg-email-wrap');hideErr('reg-email-err');
+    fieldClear('reg-pass-wrap');hideErr('reg-pass-err');
+    fieldClear('reg-pass2-wrap');hideErr('reg-pass2-err');
+
+    if(!name){fieldOk('reg-name-wrap');showErr('reg-name-err','Entrez votre nom');ok=false;}
+    if(!emailValid(email)){fieldOk('reg-email-wrap');showErr('reg-email-err','Entrez un email valide');ok=false;}
+    if(pass.length<8){fieldOk('reg-pass-wrap');showErr('reg-pass-err','8 caractères minimum');ok=false;}
+    if(pass!==pass2){fieldOk('reg-pass2-wrap');showErr('reg-pass2-err','Les mots de passe ne correspondent pas');ok=false;}
+    if(!ok)return;
+    if(!terms){toast('Acceptez les conditions d\'utilisation','warn');return;}
+
+    setLoading('register-submit',true);
+    sb.auth.signUp({
+      email:email,
+      password:pass,
+      options:{data:{full_name:name,display_name:name}}
+    }).then(function(res){
+      setLoading('register-submit',false);
+      if(res.error){
+        var msg=res.error.message;
+        if(msg.includes('already registered'))toast('Un compte existe déjà avec cet email','warn');
+        else toast(msg,'err');
+      }else if(res.data.user){
+        if(res.data.user.identities&&res.data.user.identities.length===0){
+          toast('Un compte existe déjà avec cet email','warn');
+        }else{
+          formRegister.classList.remove('active');
+          tabsEl.style.display='none';foot.style.display='none';
+          confirmEl.classList.add('show');
+          $('#confirm-email').textContent=email;
+        }
+      }
+    });
+  });
+
+  /* ---- FORGOT PASSWORD ---- */
+  $('#forgot-link').addEventListener('click',function(){
+    $$('.auth-form').forEach(function(f){f.classList.remove('active')});
+    tabsEl.style.display='none';foot.style.display='none';
+    resetEl.classList.add('show');
+    $('#reset-email').value=$('#login-email').value.trim()||'';
+  });
+  $('#back-from-confirm').addEventListener('click',function(){switchView('login')});
+  $('#back-from-reset').addEventListener('click',function(){switchView('login')});
+
+  /* ---- RESET FORM ---- */
+  $('#reset-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var email=$('#reset-email').value.trim();
+    if(!emailValid(email)){toast('Entrez un email valide','warn');return;}
+    var btn=$('#reset-form .btn-submit');btn.classList.add('loading');btn.disabled=true;
+    sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/auth.html'}).then(function(res){
+      btn.classList.remove('loading');btn.disabled=false;
+      toast('Lien de réinitialisation envoyé ! Vérifiez votre boîte de réception.');
+      setTimeout(function(){switchView('login');},1500);
+    });
+  });
+
+  /* ---- SOCIAL (Google OAuth) ---- */
+  function socialLogin(provider){
+    sb.auth.signInWithOAuth({provider:provider,options:{redirectTo:window.location.origin+'/index.html'}}).then(function(res){
+      if(res.error)toast(res.error.message,'err');
+    });
+  }
+  $('#login-google').addEventListener('click',function(){socialLogin('google')});
+  $('#reg-google').addEventListener('click',function(){socialLogin('google')});
+  $('#login-github').addEventListener('click',function(){socialLogin('github')});
+  $('#reg-github').addEventListener('click',function(){socialLogin('github')});
+
+})();
+</script>
+</body>
+</html>

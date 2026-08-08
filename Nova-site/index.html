@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nova — AI Website Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-mark">✦</span>
+      <span class="logo-text">NOVA</span>
+    </div>
+
+    <div class="side-label">Menu</div>
+    <nav class="side-nav">
+      <button class="side-item active" data-goto="dashboard"><i class="ic" data-i="dashboard"></i><span>Dashboard</span></button>
+      <button class="side-item" data-goto="create"><i class="ic" data-i="sparkles"></i><span>Create website</span></button>
+      <button class="side-item" data-goto="websites"><i class="ic" data-i="grid"></i><span>My websites</span></button>
+      <button class="side-item" data-goto="domains"><i class="ic" data-i="globe"></i><span>Domains</span></button>
+      <button class="side-item" data-goto="deployments"><i class="ic" data-i="rocket"></i><span>Deployments</span></button>
+    </nav>
+
+    <div class="side-spacer"></div>
+
+    <div class="side-lower">
+      <button class="side-item" data-goto="help"><i class="ic" data-i="help"></i><span>Help</span></button>
+      <button class="side-item" data-goto="settings"><i class="ic" data-i="settings"></i><span>Settings</span></button>
+
+      <div class="plan-card">
+        <div class="plan-row">
+          <span class="plan-badge">PRO</span>
+          <span class="plan-name">Pro plan</span>
+        </div>
+        <div class="plan-meta">20 websites · Custom domains · Priority support</div>
+        <div class="plan-bar"><i style="width:65%"></i></div>
+        <div class="plan-foot">13 / 20 websites used</div>
+      </div>
+
+      <button class="user-card">
+        <span class="avatar">JT</span>
+        <span class="user-info"><b>Chargement…</b><span></span></span>
+        <i class="ic user-caret" data-i="chevron-up"></i>
+      </button>
+      <button class="side-item logout-btn" onclick="window._novaSignOut&&window._novaSignOut()" style="margin-top:4px;color:#f87171">
+        <i class="ic" data-i="arrow-left"></i><span>Se déconnecter</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <main class="content">
+
+      <section class="screen active" id="screen-dashboard">
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Good morning <span class="wave">👋</span></h1>
+            <p class="page-sub">Create and launch your next website with AI.</p>
+          </div>
+          <button class="btn btn-primary" data-goto="create"><i class="ic" data-i="plus"></i>Create a website</button>
+        </header>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-icon tint-violet"><i class="ic" data-i="grid"></i></div>
+            <div class="stat-meta"><span class="stat-label">Websites created</span><span class="stat-delta up">+2</span></div>
+            <div class="stat-value">12</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon tint-green"><i class="ic" data-i="trending-up"></i></div>
+            <div class="stat-meta"><span class="stat-label">Published websites</span><span class="stat-delta up">+1</span></div>
+            <div class="stat-value">8</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon tint-amber"><i class="ic" data-i="sparkles"></i></div>
+            <div class="stat-meta"><span class="stat-label">AI generations</span><span class="stat-delta up">+24</span></div>
+            <div class="stat-value">347</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon tint-blue"><i class="ic" data-i="rocket"></i></div>
+            <div class="stat-meta"><span class="stat-label">Deployments</span><span class="stat-delta up">+9</span></div>
+            <div class="stat-value">156</div>
+          </div>
+        </div>
+
+        <div class="section-row">
+          <h2 class="section-title">Recent websites</h2>
+          <button class="link-btn" data-goto="websites">View all <i class="ic" data-i="chevron-right"></i></button>
+        </div>
+
+        <div class="project-grid" id="dashProjects"></div>
+      </section>
+
+      <section class="screen" id="screen-create">
+        <div class="create-wrap">
+          <div class="create-head">
+            <h1 class="create-title">Turn your idea into a website.</h1>
+            <p class="create-sub">Describe what you want. Nova designs, writes and builds it for you.</p>
+          </div>
+
+          <div class="prompt-box" id="promptBox">
+            <i class="ic prompt-icon" data-i="sparkles"></i>
+            <textarea class="prompt-input" id="promptInput" rows="4" placeholder="Describe the website you want to create..."></textarea>
+            <div class="prompt-foot">
+              <span class="prompt-hint">Press <kbd>Enter</kbd> to generate</span>
+              <button class="btn btn-primary btn-lg" id="generateBtn"><i class="ic" data-i="sparkles"></i>Generate website</button>
+            </div>
+          </div>
+
+          <button class="example-prompt" id="examplePrompt">
+            <i class="ic" data-i="quote"></i>
+            <span>Create a modern website for a digital agency in Cotonou. Include a hero section, services, portfolio, testimonials and contact form.</span>
+          </button>
+
+          <div class="option-block">
+            <label class="option-label">Category</label>
+            <div class="chip-row" data-group="category">
+              <button class="chip active">Business</button>
+              <button class="chip">Portfolio</button>
+              <button class="chip">Restaurant</button>
+              <button class="chip">Hotel</button>
+              <button class="chip">Agency</button>
+              <button class="chip">Professional</button>
+              <button class="chip">Other</button>
+            </div>
+          </div>
+
+          <div class="option-grid">
+            <div class="option-block">
+              <label class="option-label">Style</label>
+              <div class="chip-row" data-group="style">
+                <button class="chip active">Minimal</button>
+                <button class="chip">Modern</button>
+                <button class="chip">Premium</button>
+                <button class="chip">Futuristic</button>
+                <button class="chip">Elegant</button>
+              </div>
+            </div>
+            <div class="option-block">
+              <label class="option-label">Color preference</label>
+              <div class="swatch-row" data-group="swatch" id="createSwatches"></div>
+            </div>
+          </div>
+
+          <p class="create-note">AI generates the structure, design and content. You can edit everything afterwards.</p>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-generate">
+        <div class="gen-grid">
+          <div class="gen-left">
+            <button class="btn btn-ghost btn-sm back-btn" data-goto="create"><i class="ic" data-i="arrow-left"></i>Back</button>
+
+            <div class="gen-progress-head">
+              <h2 class="gen-title">Building your website...</h2>
+              <span class="gen-percent" id="genPercent">0%</span>
+            </div>
+            <div class="gen-bar"><i id="genBarFill"></i></div>
+            <p class="gen-sub" id="genSub">We're turning your brief into a real website</p>
+
+            <ol class="gen-steps" id="genSteps"></ol>
+
+            <div class="gen-hint"><i class="ic" data-i="zap"></i>Usually takes around 30 seconds.</div>
+          </div>
+
+          <div class="gen-right">
+            <div class="browser">
+              <div class="browser-bar">
+                <div class="browser-dots"><i></i><i></i><i></i></div>
+                <div class="browser-url"><i class="ic" data-i="lock"></i><span>myagency.wayhost.app</span></div>
+                <span class="gen-chip"><span class="pulse-dot"></span><span id="genChip">Generating...</span></span>
+              </div>
+              <div class="browser-body">
+                <div class="site-wrap" id="genSite"></div>
+              </div>
+            </div>
+            <div class="gen-actions" id="genActions" hidden>
+              <button class="btn btn-primary btn-lg" data-goto="editor"><i class="ic" data-i="arrow-right"></i>Continue to editor</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen screen-editor" id="screen-editor">
+        <header class="editor-bar">
+          <div class="editor-left">
+            <button class="icon-btn" data-goto="dashboard" title="Back to dashboard"><i class="ic" data-i="arrow-left"></i></button>
+            <div class="editor-name">
+              <b>Kadia Studio</b>
+              <span class="dot-status"><i></i><span id="saveState">Saved</span></span>
+            </div>
+          </div>
+          <div class="editor-center">
+            <button class="icon-btn" title="Undo"><i class="ic" data-i="undo"></i></button>
+            <button class="icon-btn" title="Redo"><i class="ic" data-i="redo"></i></button>
+            <span class="divider-v"></span>
+            <div class="seg" id="deviceSeg">
+              <button class="active" data-device="desktop" title="Desktop"><i class="ic" data-i="monitor"></i></button>
+              <button data-device="tablet" title="Tablet"><i class="ic" data-i="tablet"></i></button>
+              <button data-device="mobile" title="Mobile"><i class="ic" data-i="smartphone"></i></button>
+            </div>
+          </div>
+          <div class="editor-right">
+            <button class="btn btn-ghost" id="previewBtn"><i class="ic" data-i="eye"></i>Preview</button>
+            <button class="btn btn-secondary" id="saveBtn"><i class="ic" data-i="save"></i>Save</button>
+            <button class="btn btn-primary" id="publishBtnTop"><i class="ic" data-i="upload"></i>Publish</button>
+          </div>
+        </header>
+
+        <div class="editor-body">
+          <aside class="panel panel-left" id="panelLeft">
+            <div class="panel-scroll">
+              <div class="panel-group">
+                <div class="panel-title">Pages</div>
+                <div class="list">
+                  <button class="list-item active"><i class="ic" data-i="file"></i><span>Home</span><i class="ic caret" data-i="chevron-down"></i></button>
+                  <button class="list-item"><i class="ic" data-i="file"></i><span>About</span><i class="ic caret" data-i="chevron-right"></i></button>
+                  <button class="list-item"><i class="ic" data-i="file"></i><span>Services</span><i class="ic caret" data-i="chevron-right"></i></button>
+                  <button class="list-item"><i class="ic" data-i="file"></i><span>Portfolio</span><i class="ic caret" data-i="chevron-right"></i></button>
+                  <button class="list-item"><i class="ic" data-i="file"></i><span>Contact</span><i class="ic caret" data-i="chevron-right"></i></button>
+                </div>
+              </div>
+              <div class="panel-group">
+                <div class="panel-title">Sections <span class="count">7</span></div>
+                <div class="list" id="sectionList">
+                  <button class="list-item sec-item" data-sec="nav"><i class="ic" data-i="menu"></i><span>Navbar</span></button>
+                  <button class="list-item sec-item active" data-sec="hero"><i class="ic" data-i="star"></i><span>Hero</span></button>
+                  <button class="list-item sec-item" data-sec="features"><i class="ic" data-i="layers"></i><span>Features</span></button>
+                  <button class="list-item sec-item" data-sec="services"><i class="ic" data-i="grid"></i><span>Services</span></button>
+                  <button class="list-item sec-item" data-sec="testimonials"><i class="ic" data-i="message"></i><span>Testimonials</span></button>
+                  <button class="list-item sec-item" data-sec="cta"><i class="ic" data-i="zap"></i><span>CTA</span></button>
+                  <button class="list-item sec-item" data-sec="footer"><i class="ic" data-i="layout"></i><span>Footer</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="panel-foot">
+              <button class="btn btn-ghost btn-sm w-full"><i class="ic" data-i="plus"></i>Add section</button>
+            </div>
+          </aside>
+
+          <div class="editor-center-col">
+            <button class="float-btn float-left" data-togglepanel="left" title="Sections"><i class="ic" data-i="menu"></i></button>
+            <button class="float-btn float-right" data-togglepanel="right" title="Design"><i class="ic" data-i="sliders"></i></button>
+            <div class="canvas-wrap" id="canvasWrap">
+              <div class="canvas-hint">Click any element on the page to edit it</div>
+              <div class="canvas" id="canvas" data-device-size="desktop"></div>
+            </div>
+          </div>
+
+          <aside class="panel panel-right" id="panelRight">
+            <div class="panel-tabs">
+              <button class="tab active" data-tab="design"><i class="ic" data-i="sliders"></i>Design</button>
+              <button class="tab" data-tab="content"><i class="ic" data-i="type"></i>Content</button>
+            </div>
+
+            <div class="panel-scroll">
+              <div class="tab-pane active" data-pane="design">
+                <div class="pane-group">
+                  <div class="pane-label">Typography</div>
+                  <div class="field">
+                    <label for="fontSelect">Font family</label>
+                    <select id="fontSelect">
+                      <option value="Inter" selected>Inter</option>
+                      <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
+                      <option value="Georgia, serif">Georgia</option>
+                      <option value="'Poppins', sans-serif">Poppins</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="headingSize">Heading size <output id="headingOut">48</output></label>
+                    <input type="range" id="headingSize" min="32" max="72" value="48" />
+                  </div>
+                </div>
+
+                <div class="pane-group">
+                  <div class="pane-label">Colors</div>
+                  <div class="swatch-row compact" id="editorSwatches"></div>
+                  <div class="field">
+                    <label for="siteBg">Background</label>
+                    <select id="siteBg">
+                      <option value="#fdfdfb" selected>Warm white</option>
+                      <option value="#ffffff">Pure white</option>
+                      <option value="#f7f7fb">Cool gray</option>
+                      <option value="#0e0e14">Night</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="pane-group">
+                  <div class="pane-label">Spacing</div>
+                  <div class="field">
+                    <label for="spaceRange">Section spacing <output id="spaceOut">64</output></label>
+                    <input type="range" id="spaceRange" min="32" max="120" value="64" />
+                  </div>
+                </div>
+
+                <div class="pane-group">
+                  <div class="pane-label">Border radius</div>
+                  <div class="field">
+                    <label for="radiusRange">Corner radius <output id="radiusOut">16</output></label>
+                    <input type="range" id="radiusRange" min="0" max="32" value="16" />
+                  </div>
+                </div>
+
+                <div class="pane-group">
+                  <div class="pane-label">Shadows</div>
+                  <div class="toggle-row">
+                    <span>Elevation shadows</span>
+                    <button class="toggle on" id="shadowToggle" role="switch" aria-checked="true"><i></i></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-pane" data-pane="content">
+                <div class="pane-group">
+                  <div class="pane-label">Hero</div>
+                  <div class="field">
+                    <label for="heroTitle">Headline</label>
+                    <input type="text" id="heroTitle" value="We design brands and websites that move your business." />
+                  </div>
+                  <div class="field">
+                    <label for="heroSub">Subtitle</label>
+                    <input type="text" id="heroSub" value="A full-service digital agency helping ambitious companies launch, grow and stand out online." />
+                  </div>
+                </div>
+                <div class="pane-group">
+                  <div class="pane-label">Buttons</div>
+                  <div class="field">
+                    <label for="btnLabel">Primary button</label>
+                    <input type="text" id="btnLabel" value="Start a project" />
+                  </div>
+                </div>
+                <div class="pane-group">
+                  <div class="pane-label">Images & Links</div>
+                  <div class="drop-zone"><i class="ic" data-i="image"></i>Drop an image here or click to upload</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ai-box">
+              <div class="ai-head"><span class="ai-spark">✦</span> Ask Nova</div>
+              <div class="ai-chat" id="aiChat">
+                <div class="ai-msg ai-assistant"><span class="ai-pip">✦</span><span>Hi! Tell me what you'd like to change on this page.</span></div>
+              </div>
+              <div class="ai-chips">
+                <button class="chip chip-sm">Make the hero more premium</button>
+                <button class="chip chip-sm">Add a pricing section</button>
+              </div>
+              <div class="ai-input">
+                <input id="aiInput" type="text" placeholder="Ask Nova to modify your website..." />
+                <button class="ai-send" id="aiSend"><i class="ic" data-i="arrow-right"></i></button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-websites">
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">My websites</h1>
+            <p class="page-sub">All your projects in one place.</p>
+          </div>
+          <button class="btn btn-primary" data-goto="create"><i class="ic" data-i="plus"></i>New website</button>
+        </header>
+
+        <div class="toolbar">
+          <div class="search-box"><i class="ic" data-i="search"></i><input type="text" placeholder="Search websites..." /></div>
+          <select class="select">
+            <option>All statuses</option>
+            <option>Published</option>
+            <option>Draft</option>
+            <option>Building</option>
+          </select>
+        </div>
+
+        <div class="project-grid" id="allProjects"></div>
+      </section>
+
+      <section class="screen" id="screen-domains">
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Domains</h1>
+            <p class="page-sub">Manage the domains connected to your websites.</p>
+          </div>
+          <button class="btn btn-primary"><i class="ic" data-i="plus"></i>Add domain</button>
+        </header>
+
+        <div class="domain-list">
+          <div class="domain-row">
+            <div class="domain-ic tint-violet"><i class="ic" data-i="globe"></i></div>
+            <div class="domain-info"><b>kadia.wayhost.app</b><span>Kadia Studio · Wayhost subdomain</span></div>
+            <span class="badge badge-green">Active</span>
+            <button class="icon-btn"><i class="ic" data-i="more"></i></button>
+          </div>
+          <div class="domain-row">
+            <div class="domain-ic tint-green"><i class="ic" data-i="globe"></i></div>
+            <div class="domain-info"><b>aurora.wayhost.app</b><span>Aurora Consulting · Wayhost subdomain</span></div>
+            <span class="badge badge-green">Active</span>
+            <button class="icon-btn"><i class="ic" data-i="more"></i></button>
+          </div>
+          <div class="domain-row">
+            <div class="domain-ic tint-amber"><i class="ic" data-i="globe"></i></div>
+            <div class="domain-info"><b>myagency.com</b><span>Kadia Studio · Custom domain</span></div>
+            <span class="badge badge-amber">Verifying</span>
+            <button class="icon-btn"><i class="ic" data-i="more"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-deployments">
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Deployments</h1>
+            <p class="page-sub">History of every deploy across your websites.</p>
+          </div>
+          <button class="btn btn-secondary" id="deployRefresh"><i class="ic" data-i="refresh"></i>Refresh</button>
+        </header>
+
+        <div class="table-card">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Website</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Version</th>
+                <th>Domain</th>
+                <th class="right">Duration</th>
+              </tr>
+            </thead>
+            <tbody id="deployBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-settings">
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Settings</h1>
+            <p class="page-sub">Manage your account and workspace.</p>
+          </div>
+        </header>
+
+        <div class="settings-grid">
+          <div class="card">
+            <h3 class="card-title">Account</h3>
+            <div class="settings-row">
+              <div class="settings-avatar">AB</div>
+              <div class="settings-fields">
+                <div class="field"><label>Full name</label><input type="text" value="Awa Bello" /></div>
+                <div class="field"><label>Email</label><input type="text" value="awa@nova.app" /></div>
+              </div>
+            </div>
+            <button class="btn btn-secondary">Save changes</button>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Workspace</h3>
+            <div class="field"><label>Workspace name</label><input type="text" value="Awa's Studio" /></div>
+            <div class="field"><label>Members</label><div class="member-row"><span class="avatar sm">AB</span><span class="avatar sm">KD</span><span class="avatar sm add">+</span></div></div>
+            <button class="btn btn-secondary">Invite member</button>
+          </div>
+          <div class="card plan-card-lg">
+            <h3 class="card-title">Plan</h3>
+            <div class="plan-lg-head"><span class="plan-badge">PRO</span><b>Pro plan</b><span class="price">$24<span>/mo</span></span></div>
+            <p>Unlimited AI generations, 20 websites, custom domains and priority support.</p>
+            <button class="btn btn-primary">Manage plan</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-help">
+        <header class="page-head center">
+          <h1 class="page-title">How can we help?</h1>
+          <p class="page-sub">Search guides, or browse the most popular topics below.</p>
+          <div class="search-box big"><i class="ic" data-i="search"></i><input type="text" placeholder="Search help articles..." /></div>
+        </header>
+
+        <div class="help-grid">
+          <div class="card help-card"><div class="stat-icon tint-violet"><i class="ic" data-i="sparkles"></i></div><h3>Create with AI</h3><p>Generate a full website from a single description.</p><a class="link-btn">Read guide <i class="ic" data-i="chevron-right"></i></a></div>
+          <div class="card help-card"><div class="stat-icon tint-blue"><i class="ic" data-i="pen"></i></div><h3>Edit your website</h3><p>Everything you can change in the visual editor.</p><a class="link-btn">Read guide <i class="ic" data-i="chevron-right"></i></a></div>
+          <div class="card help-card"><div class="stat-icon tint-green"><i class="ic" data-i="rocket"></i></div><h3>Deploy & publish</h3><p>Go live with Wayhost in one click.</p><a class="link-btn">Read guide <i class="ic" data-i="chevron-right"></i></a></div>
+          <div class="card help-card"><div class="stat-icon tint-amber"><i class="ic" data-i="globe"></i></div><h3>Connect a domain</h3><p>Point a custom domain to your website.</p><a class="link-btn">Read guide <i class="ic" data-i="chevron-right"></i></a></div>
+        </div>
+
+        <div class="card contact-card">
+          <div class="contact-ic"><i class="ic" data-i="message"></i></div>
+          <div><b>Still need help?</b><p>Our team replies within a few hours, 7 days a week.</p></div>
+          <button class="btn btn-secondary">Contact support</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<nav class="mobile-nav">
+  <button class="active" data-goto="dashboard"><i class="ic" data-i="dashboard"></i><span>Home</span></button>
+  <button data-goto="create"><i class="ic" data-i="sparkles"></i><span>Create</span></button>
+  <button data-goto="websites"><i class="ic" data-i="grid"></i><span>Sites</span></button>
+  <button data-goto="deployments"><i class="ic" data-i="rocket"></i><span>Deploys</span></button>
+  <button data-goto="settings"><i class="ic" data-i="settings"></i><span>Settings</span></button>
+</nav>
+
+<div class="modal" id="publishModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" id="publishCard">
+    <div class="modal-head">
+      <div>
+        <h3>Publish your website</h3>
+        <p>Deploy to the web in one click.</p>
+      </div>
+      <button class="icon-btn" data-close><i class="ic" data-i="x"></i></button>
+    </div>
+
+    <div class="pub-dest">
+      <div class="dest-brand">
+        <span class="dest-logo">W</span>
+        <div><b>Wayhost</b><span>Fast, reliable hosting</span></div>
+        <span class="badge badge-green">Recommended</span>
+      </div>
+      <ul class="dest-list">
+        <li><i class="ic" data-i="check"></i>Hosting</li>
+        <li><i class="ic" data-i="check"></i>SSL certificate</li>
+        <li><i class="ic" data-i="check"></i>Automatic deployment</li>
+        <li><i class="ic" data-i="check"></i>Performance optimization</li>
+      </ul>
+    </div>
+
+    <label class="option-label">Choose your domain</label>
+    <div class="radio-cards">
+      <button class="radio-card active" data-radio="sub">
+        <span class="radio-dot"></span>
+        <div><b>Use a Wayhost subdomain</b><span class="mono">kadiastudio.wayhost.app</span></div>
+      </button>
+      <button class="radio-card" data-radio="custom">
+        <span class="radio-dot"></span>
+        <div><b>Connect a custom domain</b><span class="muted">e.g. kadiastudio.com</span></div>
+      </button>
+    </div>
+    <div class="domain-input" id="domainInput" hidden>
+      <input type="text" value="kadiastudio.com" />
+      <button class="btn btn-ghost btn-sm">Verify</button>
+    </div>
+
+    <button class="btn btn-primary btn-lg w-full" id="publishBtn"><i class="ic" data-i="rocket"></i>Publish with Wayhost</button>
+  </div>
+</div>
+
+<div class="toast-root" id="toastRoot"></div>
+
+<template id="siteTpl">
+  <div class="site" data-site>
+    <header class="s-nav sec" data-sec="nav">
+      <div class="s-logo">Atelier K<span>.</span></div>
+      <nav class="s-links"><a>Home</a><a>Services</a><a>Work</a><a>About</a><a>Contact</a></nav>
+      <button class="s-btn s-btn-solid">Get a quote</button>
+    </header>
+
+    <section class="s-hero sec" data-sec="hero">
+      <div class="s-hero-badge">Digital agency · Cotonou</div>
+      <h1 class="s-hero-title" data-bound="heroTitle">We design brands and websites that <em>move</em> your business.</h1>
+      <p class="s-hero-sub" data-bound="heroSub">A full-service digital agency helping ambitious African companies launch, grow and stand out online.</p>
+      <div class="s-hero-actions">
+        <button class="s-btn s-btn-primary" data-bound="btnLabel">Start a project</button>
+        <button class="s-btn s-btn-ghost">See our work</button>
+      </div>
+      <div class="s-stats">
+        <div><b>120+</b><span>Projects shipped</span></div>
+        <div><b>40+</b><span>Happy clients</span></div>
+        <div><b>6</b><span>Years of experience</span></div>
+      </div>
+    </section>
+
+    <section class="s-features sec" data-sec="features">
+      <h2 class="s-h2">Why work with us</h2>
+      <p class="s-lead">Strategy, design and engineering under one roof.</p>
+      <div class="s-cards">
+        <div class="s-card"><span class="s-ic">✦</span><h3>Brand first</h3><p>Every project starts with a clear identity and message.</p></div>
+        <div class="s-card"><span class="s-ic">⚡</span><h3>Fast by default</h3><p>Optimized builds that load in under a second.</p></div>
+        <div class="s-card"><span class="s-ic">📈</span><h3>Built to grow</h3><p>SEO-ready structure that scales with your business.</p></div>
+      </div>
+    </section>
+
+    <section class="s-services sec" data-sec="services">
+      <h2 class="s-h2">What we do</h2>
+      <p class="s-lead">Four services, one goal: make you unforgettable.</p>
+      <div class="s-cards">
+        <div class="s-card"><span class="s-ic">◻</span><h3>Web design</h3><p>Interfaces that look premium and convert visitors.</p></div>
+        <div class="s-card"><span class="s-ic">⌘</span><h3>Development</h3><p>Reliable, scalable code across every device.</p></div>
+        <div class="s-card"><span class="s-ic">❋</span><h3>Brand identity</h3><p>Logos, palettes and voice that feel unmistakably you.</p></div>
+        <div class="s-card"><span class="s-ic">↑</span><h3>SEO & growth</h3><p>Visibility strategies that bring the right visitors.</p></div>
+      </div>
+    </section>
+
+    <section class="s-work sec" data-sec="portfolio">
+      <h2 class="s-h2">Selected work</h2>
+      <div class="s-work-grid">
+        <div class="s-work-tile"><span class="tile-label">Noma Hotel</span></div>
+        <div class="s-work-tile"><span class="tile-label">Café Kaya</span></div>
+        <div class="s-work-tile"><span class="tile-label">Aurora</span></div>
+        <div class="s-work-tile"><span class="tile-label">Wave</span></div>
+      </div>
+    </section>
+
+    <section class="s-testimonials sec" data-sec="testimonials">
+      <h2 class="s-h2">What clients say</h2>
+      <div class="s-cards">
+        <div class="s-testimonial"><p>"Nova understood our brand in minutes and delivered a site that tripled our inquiries."</p><div class="who"><span class="s-avatar">YM</span><div><b>Yassine M.</b><span>Founder, Noma Hotel</span></div></div></div>
+        <div class="s-testimonial"><p>"The easiest way we've ever launched a professional website. Everything just works."</p><div class="who"><span class="s-avatar">GR</span><div><b>Grâce R.</b><span>Owner, Café Kaya</span></div></div></div>
+      </div>
+    </section>
+
+    <section class="s-cta sec" data-sec="cta">
+      <h2>Ready to build something great?</h2>
+      <p>Let's create a website that moves your business forward.</p>
+      <button class="s-btn s-btn-light">Let's talk</button>
+    </section>
+
+    <footer class="s-footer sec" data-sec="footer">
+      <span>© 2026 <b>Atelier K</b> — Cotonou, Bénin</span>
+      <span>hello@atelierk.com</span>
+    </footer>
+  </div>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  var SUPABASE_URL  = 'https://dxadlzydrtsfptnmdsxu.supabase.co';
+  var SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4YWRsenlkcnRzZnB0bm1kc3h1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyMTE3MjUsImV4cCI6MjEwMTc4NzcyNX0.sHaWd7KCNJXQ2cnUeLptX13Eu-1j9--ZltjN0BbuqeU';
+  var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+  sb.auth.getSession().then(function(res){
+    if(!res.data.session){
+      window.location.href='auth.html';
+      return;
+    }
+    var u=res.data.session.user;
+    var name=u.user_metadata&&u.user_metadata.full_name||u.email.split('@')[0];
+    var email=u.email;
+    var initials=name.split(' ').map(function(w){return w[0]}).join('').toUpperCase().slice(0,2);
+
+    var avatar=document.querySelector('.avatar');
+    var userInfo=document.querySelector('.user-info');
+    if(avatar)avatar.textContent=initials;
+    if(userInfo){
+      userInfo.innerHTML='<b>'+name+'</b><span>'+email+'</span>';
+    }
+
+    window._novaSignOut=function(){
+      sb.auth.signOut().then(function(){window.location.href='auth.html';});
+    };
+  });
+
+  window._novaUser=function(){return sb.auth.getUser();};
+})();
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>
